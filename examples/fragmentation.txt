@@ -1,0 +1,18 @@
+# Three holes of different sizes make the three strategies drift apart, and
+# compaction kicks in once enough memory is free but no single hole is big enough.
+
+memory 16
+
+alloc 1 2
+alloc 2 3
+alloc 3 2
+alloc 4 2
+alloc 5 2
+
+free 2      # 3-unit hole near the bottom
+free 4      # 2-unit hole in the middle, 5 units are still free at the top
+
+alloc 6 2   # first fit: bottom hole, best fit: middle hole, worst fit: top hole
+alloc 7 5   # worst fit has split its big hole and has to compact
+alloc 8 3   # now first fit is too fragmented and compacts, best fit still has a hole
+alloc 9 1   # the memory is full by now: rejected under every strategy
